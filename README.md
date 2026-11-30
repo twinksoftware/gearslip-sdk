@@ -53,7 +53,8 @@ Declare the service in your manifest:
 ```xml
 <service
     android:name=".RadioService"
-    android:exported="true">
+    android:exported="true"
+    android:permission="app.seb3thehacker.gearslip.permission.BIND_APP">
     <intent-filter>
         <action android:name="app.seb3thehacker.gearslip.APP" />
     </intent-filter>
@@ -61,6 +62,15 @@ Declare the service in your manifest:
         android:name="app.seb3thehacker.gearslip.version"
         android:value="1" />
 </service>
+```
+
+The permission keeps every other app on the phone out: only apps signed with Gearslip's key hold
+it, and Gearslip skips a service that doesn't require it. The base service also checks that the
+caller is signed with Gearslip's certificate. To test with a Gearslip you signed yourself, add
+your key's SHA-256 digest:
+
+```kotlin
+override val trustedHosts = setOf(GEARSLIP_DIGEST, "your 64-character digest")
 ```
 
 Gearslip shows your app in its launcher under your app's name and icon. It binds the service

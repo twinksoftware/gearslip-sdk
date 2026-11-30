@@ -7,7 +7,8 @@
 
         <service
             android:name=".SampleService"
-            android:exported="true">
+            android:exported="true"
+            android:permission="app.seb3thehacker.gearslip.permission.BIND_APP">
             <intent-filter>
                 <action android:name="app.seb3thehacker.gearslip.APP" />
             </intent-filter>
