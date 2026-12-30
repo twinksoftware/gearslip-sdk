@@ -155,6 +155,10 @@ same when `onAsk` throws. The driver's words are private, so don't log them.
 A card is a title, a line of text, and a picture or GIF, shown beside the next turn and the music.
 Your app can send one without a screen or a service. Gearslip doesn't have cards in a release yet.
 
+![A mockup of the car screen with two cards in the nav bar](docs/cards.png)
+
+![Mockups of a card with a title and text, with a picture or GIF, and with a picture alone](docs/card-shapes.png)
+
 ```kotlin
 val result = GearslipCards.show(context, "laundry", "Laundry", "Done in 5 minutes", seconds = 600)
 GearslipCards.remove(context, "laundry")
