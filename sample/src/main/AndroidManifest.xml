@@ -16,5 +16,18 @@
                 android:name="app.seb3thehacker.gearslip.version"
                 android:value="1" />
         </service>
+
+        <service
+            android:name=".EchoAssistant"
+            android:label="@string/echo_name"
+            android:exported="true"
+            android:permission="app.seb3thehacker.gearslip.permission.BIND_APP">
+            <intent-filter>
+                <action android:name="app.seb3thehacker.gearslip.ASSISTANT" />
+            </intent-filter>
+            <meta-data
+                android:name="app.seb3thehacker.gearslip.version"
+                android:value="1" />
+        </service>
     </application>
 </manifest>

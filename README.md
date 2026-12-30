@@ -2,7 +2,8 @@
 
 Write an app for the car screen of [Gearslip](https://github.com/twinksoftware/gearslip). Your
 app describes each screen as a list, a grid, a pane, or a message, and Gearslip draws it in the
-car's own style. Your app draws nothing, so every screen stays readable at a glance.
+car's own style. Your app draws nothing, so every screen stays readable at a glance. An app can
+also [answer voice commands](#answer-voice-commands).
 
 The full protocol is in Gearslip's
 [BUILDING_APPS.md](https://github.com/twinksoftware/gearslip/blob/main/docs/BUILDING_APPS.md#gearslip-apps).
@@ -93,10 +94,76 @@ when the driver opens your tile and unbinds it when they leave.
 Every callback runs on the main thread. The builders refuse a screen Gearslip would cut: more
 than 12 items, more than 4 in a pane, more than 2 buttons, or a repeated id.
 
+## Answer voice commands
+
+Your app can also be an assistant. When the driver says something Gearslip has no command for,
+Gearslip sends the text to the one assistant the driver picked and speaks the answer. An app can
+have a screen, an assistant, or both. Gearslip doesn't have assistant support in a release yet.
+
+```kotlin
+class MyAssistant : GearslipAssistantService() {
+
+    override fun onAsk(request: AssistantRequest): AssistantAnswer = try {
+        AssistantAnswer.say(myServer.answer(request.text, request.language))
+    } catch (e: IOException) {
+        AssistantAnswer.say("I can't reach your server.")
+    }
+}
+```
+
+Declare it like a screen service, with the `ASSISTANT` action:
+
+```xml
+<service
+    android:name=".MyAssistant"
+    android:exported="true"
+    android:permission="app.seb3thehacker.gearslip.permission.BIND_APP">
+    <intent-filter>
+        <action android:name="app.seb3thehacker.gearslip.ASSISTANT" />
+    </intent-filter>
+    <meta-data
+        android:name="app.seb3thehacker.gearslip.version"
+        android:value="1" />
+</service>
+```
+
+The version here is the assistant protocol's, which counts separately from the screen protocol's.
+
+`onAsk` runs on a worker thread, so it can wait for a server. The request holds four things:
+
+| Field | What it holds |
+| --- | --- |
+| `text` | What the driver said. You never get audio, location, contacts, or car data. |
+| `language` | The language of the text, such as `en-US`. |
+| `conversationId` | The id from your last answer, when the driver is replying to it. |
+| `canRunCommands` | Whether you may answer with a command. |
+
+Return one of two answers:
+
+- `AssistantAnswer.say("The garage is open.")` speaks the words. To ask a question back, pass
+  `expectsReply = true` and a `conversationId`, and Gearslip listens once more.
+- `AssistantAnswer.run("next song")` runs a Gearslip command, worded as the driver would say it.
+  Gearslip never places a call for an assistant.
+
+Keep answers short, because the driver hears every word. The library cuts them at 1,000
+characters. Gearslip waits 20 seconds, then tells the driver your app didn't answer; it says the
+same when `onAsk` throws. The driver's words are private, so don't log them.
+
 ## The sample
 
 `sample/` uses every part of version 1. Build it with `./gradlew :sample:assembleDebug`, install
 it beside Gearslip, and open Gearslip sample from the car's app grid.
+
+It also holds Echo assistant, which repeats what you say. These phrases test the rest:
+
+| Say | What it does |
+| --- | --- |
+| "Answer late" | Answers after 25 seconds, which is too late. |
+| "Throw an error" | Throws an exception in `onAsk`. |
+| "Crash" | Kills its own process. |
+| "Run a command" | Asks Gearslip to show your apps. |
+| "Try a call" | Asks Gearslip to call Felix, which Gearslip refuses. |
+| "Ask me a question" | Asks a question and waits for your reply. |
 
 ## Works with Gearslip
 
