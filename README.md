@@ -98,6 +98,14 @@ than 12 items, more than 4 in a pane, more than 2 buttons, or a repeated id.
 `sample/` uses every part of version 1. Build it with `./gradlew :sample:assembleDebug`, install
 it beside Gearslip, and open Gearslip sample from the car's app grid.
 
+## Works with Gearslip
+
+An app built with this library gets the "Works with Gearslip" mark in Gearslip on its own, with no
+manifest flag. To show it off in your README, use the badge from
+[Works with Gearslip](https://github.com/twinksoftware/gearslip/blob/main/docs/BUILDING_APPS.md#works-with-gearslip)
+in the app guide. Put your package name after `app=` in the badge's link, and on a phone with
+Gearslip it opens your app's page.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE). Gearslip itself is licensed under AGPL-3.0, and this
