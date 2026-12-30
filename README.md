@@ -164,7 +164,7 @@ val result = GearslipCards.show(context, "laundry", "Laundry", "Done in 5 minute
 GearslipCards.remove(context, "laundry")
 ```
 
-The driver must first turn on Cards from other apps in Gearslip's Nav bar settings. Until then
+The car asks the driver to allow your app when it sends its first card. Until the driver does,
 `show` returns `CardResult.OFF`. The fields, limits and pictures are in
 [the app guide](https://github.com/twinksoftware/gearslip/blob/main/docs/BUILDING_APPS.md#cards).
 
