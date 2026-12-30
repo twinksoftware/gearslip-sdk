@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Lets an app see Gearslip, to send it cards. -->
+    <!-- Lets an app see Gearslip, to send it cards or a map app's voice. -->
     <queries>
         <package android:name="app.seb3thehacker.gearslip" />
+        <intent>
+            <action android:name="app.seb3thehacker.gearslip.action.MAP_VOICE" />
+        </intent>
     </queries>
 </manifest>

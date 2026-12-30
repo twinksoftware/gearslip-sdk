@@ -4,7 +4,8 @@ Write an app for the car screen of [Gearslip](https://github.com/twinksoftware/g
 app describes each screen as a list, a grid, a pane, or a message, and Gearslip draws it in the
 car's own style. Your app draws nothing, so every screen stays readable at a glance. An app can
 also [answer voice commands](#answer-voice-commands)
-and [put cards in the nav bar](#put-a-card-in-the-nav-bar).
+and [put cards in the nav bar](#put-a-card-in-the-nav-bar), and a map app can
+[speak its own directions](#speak-your-own-directions).
 
 The full protocol is in Gearslip's
 [BUILDING_APPS.md](https://github.com/twinksoftware/gearslip/blob/main/docs/BUILDING_APPS.md#gearslip-apps).
@@ -28,7 +29,7 @@ Then add the library:
 
 ```kotlin
 dependencies {
-    implementation("com.github.twinksoftware:gearslip-sdk:1.1.0")
+    implementation("com.github.twinksoftware:gearslip-sdk:1.2.0")
 }
 ```
 
@@ -167,6 +168,35 @@ GearslipCards.remove(context, "laundry")
 The car asks the driver to allow your app when it sends its first card. Until the driver does,
 `show` returns `CardResult.OFF`. The fields, limits and pictures are in
 [the app guide](https://github.com/twinksoftware/gearslip/blob/main/docs/BUILDING_APPS.md#cards).
+
+## Speak your own directions
+
+A map app built with the Car App Library can play its own spoken directions on the car's
+directions channel. Without this, Gearslip reads the turns aloud in its own voice. Gearslip doesn't
+have the service for this yet, so binding fails for now; play your prompts on the phone when it does.
+
+Bind the service in the package your `CarContext` names:
+
+```kotlin
+val host = carContext.hostInfo?.packageName ?: return
+val intent = Intent("app.seb3thehacker.gearslip.action.MAP_VOICE").setPackage(host)
+carContext.bindService(intent, connection, Context.BIND_AUTO_CREATE)
+```
+
+In `onServiceConnected`, call `IMapVoice.Stub.asInterface(service)`. The interface has three calls:
+
+| Call | What it does |
+| --- | --- |
+| `version()` | Returns the version Gearslip speaks, which is 1. |
+| `claim()` | Returns the sample rate and channel count to send, or an empty array when the car can't take your voice. |
+| `speak(pcm)` | Plays one prompt from the read end of a pipe. Returns false when Gearslip refuses it. |
+
+Call `claim()` before each prompt. Then create a pipe, pass its read end to `speak()`, write the
+prompt to the other end as 16-bit little-endian PCM, and close it when the prompt ends. Write about
+100 ms ahead of play. A newer prompt replaces one still playing. When `claim()` returns an empty
+array or `speak()` returns false, play the prompt on the phone.
+
+Gearslip answers only the map app it is showing in the car.
 
 ## The sample
 
