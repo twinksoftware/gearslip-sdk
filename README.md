@@ -3,7 +3,8 @@
 Write an app for the car screen of [Gearslip](https://github.com/twinksoftware/gearslip). Your
 app describes each screen as a list, a grid, a pane, or a message, and Gearslip draws it in the
 car's own style. Your app draws nothing, so every screen stays readable at a glance. An app can
-also [answer voice commands](#answer-voice-commands).
+also [answer voice commands](#answer-voice-commands)
+and [put cards in the nav bar](#put-a-card-in-the-nav-bar).
 
 The full protocol is in Gearslip's
 [BUILDING_APPS.md](https://github.com/twinksoftware/gearslip/blob/main/docs/BUILDING_APPS.md#gearslip-apps).
@@ -27,7 +28,7 @@ Then add the library:
 
 ```kotlin
 dependencies {
-    implementation("com.github.twinksoftware:gearslip-sdk:1.0.0")
+    implementation("com.github.twinksoftware:gearslip-sdk:1.1.0")
 }
 ```
 
@@ -149,9 +150,23 @@ Keep answers short, because the driver hears every word. The library cuts them a
 characters. Gearslip waits 20 seconds, then tells the driver your app didn't answer; it says the
 same when `onAsk` throws. The driver's words are private, so don't log them.
 
+## Put a card in the nav bar
+
+A card is a title, a line of text, and a picture or GIF, shown beside the next turn and the music.
+Your app can send one without a screen or a service. Gearslip doesn't have cards in a release yet.
+
+```kotlin
+val result = GearslipCards.show(context, "laundry", "Laundry", "Done in 5 minutes", seconds = 600)
+GearslipCards.remove(context, "laundry")
+```
+
+The driver must first turn on Cards from other apps in Gearslip's Nav bar settings. Until then
+`show` returns `CardResult.OFF`. The fields, limits and pictures are in
+[the app guide](https://github.com/twinksoftware/gearslip/blob/main/docs/BUILDING_APPS.md#cards).
+
 ## The sample
 
-`sample/` uses every part of version 1. Build it with `./gradlew :sample:assembleDebug`, install
+`sample/` uses every part of version 1 and sends a card. Build it with `./gradlew :sample:assembleDebug`, install
 it beside Gearslip, and open Gearslip sample from the car's app grid.
 
 It also holds Echo assistant, which repeats what you say. These phrases test the rest:

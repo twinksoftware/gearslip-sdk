@@ -1,6 +1,8 @@
 package app.seb3thehacker.gearslip.sample
 
+import app.seb3thehacker.gearslip.sdk.CardResult
 import app.seb3thehacker.gearslip.sdk.GearslipAppService
+import app.seb3thehacker.gearslip.sdk.GearslipCards
 import app.seb3thehacker.gearslip.sdk.Glyph
 import app.seb3thehacker.gearslip.sdk.MediaCommand
 import app.seb3thehacker.gearslip.sdk.Screen
@@ -11,7 +13,7 @@ import app.seb3thehacker.gearslip.sdk.paneScreen
 
 /**
  * Every part of protocol version 1 in one small app: a list, a grid, a pane, a message, a text
- * field, the car's state, and the music controls. Each tap changes [page] or [count] and calls
+ * field, the car's state, the music controls, and a nav bar card. Each tap changes [page] or [count] and calls
  * [invalidate], and Gearslip asks [onGetScreen] for the new screen.
  */
 class SampleService : GearslipAppService() {
@@ -21,6 +23,7 @@ class SampleService : GearslipAppService() {
     private var page = Page.HOME
     private var count = 0
     private var note = ""
+    private var card: CardResult? = null
 
     override fun onCarStart() {
         // The driver left last time; start again at the top.
@@ -33,6 +36,7 @@ class SampleService : GearslipAppService() {
             item("note", "Note", note.ifEmpty { "A text field" }, Glyph.SEARCH)
             item("car", "This car", "What Gearslip knows about it", Glyph.INFO)
             item("music", "Music", "Control whatever is playing", Glyph.PLAY)
+            item("card", "Card", cardNote(), Glyph.INFO)
             item("bye", "Leave", "A message, then back to the launcher", Glyph.HOME)
         }
         Page.COUNTER -> paneScreen("Counter") {
@@ -83,6 +87,7 @@ class SampleService : GearslipAppService() {
             "bye" -> page = Page.BYE
             "home" -> page = Page.HOME
             "plus" -> count++
+            "card" -> toggleCard()
             "refresh" -> Unit
             "previous" -> mediaCommand(MediaCommand.PREVIOUS)
             "toggle" -> mediaCommand(MediaCommand.TOGGLE)
@@ -90,6 +95,29 @@ class SampleService : GearslipAppService() {
             "leave" -> return finish()
         }
         invalidate()
+    }
+
+    private fun cardNote() = when (card) {
+        CardResult.SHOWN -> "In the nav bar. Tap to remove it"
+        CardResult.OFF -> "Turn on cards in Gearslip's Nav bar settings"
+        CardResult.UNAVAILABLE -> "This Gearslip doesn't take cards"
+        else -> "Put one in the nav bar"
+    }
+
+    private fun toggleCard() {
+        // The release build first, then a debug build.
+        val hosts = listOf(GearslipCards.GEARSLIP_PACKAGE, "${GearslipCards.GEARSLIP_PACKAGE}.dev")
+        val shown = card == CardResult.SHOWN
+        var result = CardResult.UNAVAILABLE
+        for (host in hosts) {
+            result = if (shown) {
+                GearslipCards.remove(this, "sample", host)
+            } else {
+                GearslipCards.show(this, "sample", "Stray Kids", "Comeback on Friday", host = host)
+            }
+            if (result != CardResult.UNAVAILABLE) break
+        }
+        card = result
     }
 
     override fun onTextInput(fieldId: String, text: String) {

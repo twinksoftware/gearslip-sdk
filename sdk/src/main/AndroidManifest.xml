@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Lets an app see Gearslip, to send it cards. -->
+    <queries>
+        <package android:name="app.seb3thehacker.gearslip" />
+    </queries>
+</manifest>
