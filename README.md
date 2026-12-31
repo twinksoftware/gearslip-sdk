@@ -29,7 +29,7 @@ Then add the library:
 
 ```kotlin
 dependencies {
-    implementation("com.github.twinksoftware:gearslip-sdk:1.2.0")
+    implementation("com.github.twinksoftware:gearslip-sdk:1.3.0")
 }
 ```
 
@@ -78,6 +78,34 @@ override val trustedHosts = setOf(GEARSLIP_DIGEST, "your 64-character digest")
 
 Gearslip shows your app in its launcher under your app's name and icon. It binds the service
 when the driver opens your tile and unbinds it when they leave.
+
+## While the car moves
+
+From the release after 0.6.1, Gearslip covers your app while the car moves unless you declare it
+made for driving. Add this line inside your `<service>`, but only if a driver can use your app at a
+glance:
+
+```xml
+<meta-data
+    android:name="distractionOptimized"
+    android:value="true" />
+```
+
+Games and video apps stay covered whatever they declare. Set `android:appCategory` to `game` or
+`video` on your `<application>` if yours is one.
+
+If only part of your app needs a parked car, declare the app made for driving and mark that part:
+
+```kotlin
+listScreen("Quiz") {
+    item("score", "Score", "12 points")
+    item("play", "Next question", parkedOnly = true)
+}
+```
+
+`parkedOnly` works on an item, a text field, a button, or a whole screen. The limits and the rules
+for apps are in
+[the app guide](https://github.com/twinksoftware/gearslip/blob/main/docs/BUILDING_APPS.md#driving-rules).
 
 ## What you get
 

@@ -52,6 +52,25 @@ class ScreenTest {
     }
 
     @Test
+    fun marksWhatIsParkedOnly() {
+        val json = JSONObject(
+            listScreen("Quiz", parkedOnly = true) {
+                item("q", "Question", parkedOnly = true)
+                input("a", "Answer", parkedOnly = true)
+                item("score", "Score")
+                action("next", "Next", parkedOnly = true)
+            }.toJson(),
+        )
+        assertEquals(true, json.getBoolean("parkedOnly"))
+        val items = json.getJSONArray("items")
+        assertEquals(true, items.getJSONObject(0).getBoolean("parkedOnly"))
+        assertEquals(true, items.getJSONObject(1).getBoolean("parkedOnly"))
+        assertFalse(items.getJSONObject(2).has("parkedOnly"))
+        assertEquals(true, json.getJSONArray("actions").getJSONObject(0).getBoolean("parkedOnly"))
+        assertFalse(JSONObject(listScreen("Plain") {}.toJson()).has("parkedOnly"))
+    }
+
+    @Test
     fun readsTheCar() {
         val env = CarEnvironment.parse("""{"protocol":1,"darkOutside":true,"moving":false,"frameWidth":800,"frameHeight":480,"densityDpi":160,"batteryPercent":82,"charging":true,"vehicle":"Honda"}""")!!
         assertEquals(800, env.frameWidth)

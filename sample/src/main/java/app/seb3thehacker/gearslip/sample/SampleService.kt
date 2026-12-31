@@ -18,7 +18,7 @@ import app.seb3thehacker.gearslip.sdk.paneScreen
  */
 class SampleService : GearslipAppService() {
 
-    private enum class Page { HOME, COUNTER, NOTE, CAR, MUSIC, BYE }
+    private enum class Page { HOME, COUNTER, NOTE, CAR, MUSIC, PARKED, BYE }
 
     private var page = Page.HOME
     private var count = 0
@@ -33,10 +33,11 @@ class SampleService : GearslipAppService() {
     override fun onGetScreen(): Screen = when (page) {
         Page.HOME -> listScreen("Gearslip sample") {
             item("counter", "Counter", "A pane with two buttons", Glyph.ADD)
-            item("note", "Note", note.ifEmpty { "A text field" }, Glyph.SEARCH)
+            item("note", "Note", note.ifEmpty { "A text field, for a parked car" }, Glyph.SEARCH, parkedOnly = true)
             item("car", "This car", "What Gearslip knows about it", Glyph.INFO)
             item("music", "Music", "Control whatever is playing", Glyph.PLAY)
             item("card", "Card", cardNote(), Glyph.INFO)
+            item("parked", "Parked only", "A screen covered while the car moves", Glyph.PLACE)
             item("bye", "Leave", "A message, then back to the launcher", Glyph.HOME)
         }
         Page.COUNTER -> paneScreen("Counter") {
@@ -72,6 +73,10 @@ class SampleService : GearslipAppService() {
                 action("home", "Done", Glyph.CHECK)
             }
         }
+        Page.PARKED -> listScreen("Parked only", parkedOnly = true) {
+            item("quiz", "Who leads Stray Kids?", "Bang Chan")
+            action("home", "Done", Glyph.CHECK, primary = true)
+        }
         Page.BYE -> messageScreen("Thanks for trying the sample.") {
             action("leave", "Leave", Glyph.HOME, primary = true)
             action("home", "Stay")
@@ -84,6 +89,7 @@ class SampleService : GearslipAppService() {
             "note" -> page = Page.NOTE
             "car" -> page = Page.CAR
             "music" -> page = Page.MUSIC
+            "parked" -> page = Page.PARKED
             "bye" -> page = Page.BYE
             "home" -> page = Page.HOME
             "plus" -> count++

@@ -17,6 +17,10 @@
             <intent-filter>
                 <action android:name="app.seb3thehacker.gearslip.APP" />
             </intent-filter>
+            <!-- Made for driving. Without this line, Gearslip covers the app while the car moves. -->
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
             <meta-data
                 android:name="app.seb3thehacker.gearslip.version"
                 android:value="1" />
