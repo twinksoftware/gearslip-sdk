@@ -211,13 +211,15 @@ val intent = Intent("app.seb3thehacker.gearslip.action.MAP_VOICE").setPackage(ho
 carContext.bindService(intent, connection, Context.BIND_AUTO_CREATE)
 ```
 
-In `onServiceConnected`, call `IMapVoice.Stub.asInterface(service)`. The interface has three calls:
+In `onServiceConnected`, call `IMapVoice.Stub.asInterface(service)`. The interface has five calls:
 
 | Call | What it does |
 | --- | --- |
-| `version()` | Returns the version Gearslip speaks, which is 1. |
+| `version()` | Returns the version Gearslip speaks, which is 2. |
 | `claim()` | Returns the sample rate and channel count to send, or an empty array when the car can't take your voice. |
 | `speak(pcm)` | Plays one prompt from the read end of a pipe. Returns false when Gearslip refuses it. |
+| `destination(place)` | Tells Gearslip where the route ends, as latitude and longitude, or that it is over with an empty array. Call it only when `version()` returns 2 or more. |
+| `route(points)` | Gives Gearslip the whole route to draw, as latitude, longitude, latitude, longitude, and so on, or an empty array when it is over. Call it in place of `destination()`, when a route starts and after each reroute. Keep it to 4,000 points. Needs version 2 too. |
 
 Call `claim()` before each prompt. Then create a pipe, pass its read end to `speak()`, write the
 prompt to the other end as 16-bit little-endian PCM, and close it when the prompt ends. Write about
