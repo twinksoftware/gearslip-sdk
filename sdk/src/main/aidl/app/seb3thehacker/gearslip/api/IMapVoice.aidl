@@ -44,4 +44,12 @@ interface IMapVoice {
      * version 2.
      */
     void route(in double[] points);
+
+    /**
+     * The slow stretches of the last route(), as {start, end, level, start, end, level, ...}; null
+     * or empty for none. Start and end are fractions of the route's length, from 0 to 1. Level is
+     * 1 for moderate, 2 for heavy, and 3 for severe. Call it after route(), which clears it, and
+     * whenever the traffic changes. 200 stretches at most. Since version 2.
+     */
+    void traffic(in double[] stretches);
 }
